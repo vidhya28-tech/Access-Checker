@@ -38,6 +38,7 @@ def get_connection(cfg: Optional[Dict[str, Any]] = None):
             cursorclass=DictCursor,
             autocommit=False,
             connect_timeout=5,
+            ssl={"ssl_verify_cert": True, "ssl_verify_identity": True},
         )
         return conn
     except pymysql.MySQLError as exc:

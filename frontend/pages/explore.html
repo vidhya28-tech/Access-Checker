@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explore Places &amp; Interactive Map — Access-Checker</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" crossorigin="" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" crossorigin="" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main id="main-content" class="container">
+    <h1>Explore Public Places Across India</h1>
+    <p class="lead">Filter by location, category, accessibility facility, verification status, or record origin. Map markers show identified places and do not imply accessibility verification.</p>
+
+    <div id="explore-feedback" aria-live="polite"></div>
+
+    <details id="ka-coverage-panel" class="card section" style="margin-bottom:1.25rem;">
+      <summary style="cursor:pointer;font-weight:600;">Karnataka 31-District Live Database Coverage &amp; Quick District Filter</summary>
+      <div id="ka-coverage-summary" style="margin-top:0.75rem;">Loading Karnataka coverage...</div>
+    </details>
+
+    <div class="explore-layout">
+      <aside class="filter-panel" aria-label="Place filters">
+        <form id="explore-filters-form">
+          <h2>Filters</h2>
+          <div class="form-group">
+            <label for="filter-q">Place Name / Address</label>
+            <input type="text" id="filter-q" placeholder="Search name or street..." />
+          </div>
+          <div class="form-group">
+            <label for="filter-state">State / Union Territory</label>
+            <select id="filter-state"><option value="">All States &amp; UTs</option></select>
+          </div>
+          <div class="form-group">
+            <label for="filter-district">District</label>
+            <select id="filter-district"><option value="">All Districts</option></select>
+          </div>
+          <div class="form-group">
+            <label for="filter-city">City / Town</label>
+            <input type="text" id="filter-city" placeholder="e.g. Bengaluru, Jaipur" />
+          </div>
+          <div class="form-group">
+            <label for="filter-category">Category / Subcategory</label>
+            <select id="filter-category"><option value="">All Categories</option></select>
+          </div>
+          <div class="form-group">
+            <label for="filter-facility">Accessibility Facility</label>
+            <select id="filter-facility"><option value="">Any Facility</option></select>
+          </div>
+          <div class="form-group">
+            <label for="filter-status">Facility Status</label>
+            <select id="filter-status">
+              <option value="">Any Status</option>
+              <option value="AVAILABLE">AVAILABLE</option>
+              <option value="UNAVAILABLE">UNAVAILABLE</option>
+              <option value="NOT VERIFIED">NOT VERIFIED</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="filter-origin">Record Origin</label>
+            <select id="filter-origin">
+              <option value="">All Origins</option>
+              <option value="external_dataset">External Place Discovery</option>
+              <option value="community_submission">Community Submission</option>
+              <option value="institution_submission">Institution Submission</option>
+              <option value="admin_entry">Admin Entry</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="filter-survey-status">Accessibility Journey</label>
+            <select id="filter-survey-status">
+              <option value="">All Survey States</option>
+              <option value="completed">Completed</option>
+              <option value="partial">Partial</option>
+              <option value="none">No Survey Recorded</option>
+            </select>
+          </div>
+          <div class="grid grid-2" style="gap:0.5rem;">
+            <div class="form-group">
+              <label for="filter-date-from">From Date</label>
+              <input type="date" id="filter-date-from" />
+            </div>
+            <div class="form-group">
+              <label for="filter-date-to">To Date</label>
+              <input type="date" id="filter-date-to" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label style="display:flex;align-items:center;gap:0.5rem;font-weight:500;">
+              <input type="checkbox" id="filter-verified" style="width:auto;" />
+              Verified facility data only
+            </label>
+          </div>
+          <div class="form-group">
+            <label for="filter-sort">Sort Order</label>
+            <select id="filter-sort">
+              <option value="updated_desc">Recently Updated</option>
+              <option value="verified_first">Verified First</option>
+              <option value="name_asc">Name (A-Z)</option>
+              <option value="name_desc">Name (Z-A)</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button type="submit" class="btn btn-primary">Apply Filters</button>
+            <button type="button" id="reset-filters-btn" class="btn btn-outline">Reset</button>
+          </div>
+        </form>
+      </aside>
+
+      <section aria-label="Search results and map">
+        <div class="toolbar">
+          <div>
+            <strong id="results-summary" aria-live="polite">Loading...</strong><br/>
+            <small id="map-count-summary" class="muted" aria-live="polite"></small>
+          </div>
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button type="button" id="discover-live-btn" class="btn btn-primary btn-sm">Discover Any Place in India</button>
+            <button type="button" id="discover-refresh-btn" class="btn btn-outline btn-sm">Refresh Live Data</button>
+            <button type="button" id="nearby-btn" class="btn btn-secondary btn-sm">Find Nearby (GPS)</button>
+            <button type="button" id="view-list-btn" class="btn btn-outline btn-sm">Toggle List</button>
+            <button type="button" id="view-map-btn" class="btn btn-outline btn-sm">Map Only</button>
+          </div>
+        </div>
+
+        <div id="explore-map-wrap" class="section">
+          <div id="explore-map" class="map-container" aria-label="Interactive OpenStreetMap of India places"></div>
+          <p class="help-text" style="margin-top:0.4rem;">Note: A map marker shows an identified public place, not verified accessibility. Open any place to inspect its 14-facility table.</p>
+        </div>
+
+        <div id="explore-results"></div>
+        <div id="explore-pagination" class="pagination"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" crossorigin=""></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/explore.js"></script>
+</body>
+</html>

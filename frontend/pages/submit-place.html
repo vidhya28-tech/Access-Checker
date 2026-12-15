@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Submit a Public Place — Access-Checker</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main id="main-content" class="container">
+    <h1>Submit a Public Place</h1>
+    <p class="lead">Suggest a missing public place in India. Approved places start with all 14 facilities set to <strong>NOT VERIFIED</strong> until facility evidence is reviewed.</p>
+    <div id="submit-auth-notice"></div>
+
+    <div class="grid grid-2">
+      <section class="card">
+        <form id="submit-place-form">
+          <div class="form-group">
+            <label for="place-name">Place Name *</label>
+            <input type="text" id="place-name" required />
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="place-category">Category *</label>
+              <select id="place-category" required><option value="">Select Category</option></select>
+            </div>
+            <div class="form-group">
+              <label for="place-subcategory">Subcategory</label>
+              <select id="place-subcategory"><option value="">Optional Subcategory</option></select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="place-address">Street Address</label>
+            <input type="text" id="place-address" />
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="place-locality">Locality</label>
+              <input type="text" id="place-locality" />
+            </div>
+            <div class="form-group">
+              <label for="place-city">City / Town</label>
+              <input type="text" id="place-city" />
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="place-district">District</label>
+              <input type="text" id="place-district" />
+            </div>
+            <div class="form-group">
+              <label for="place-state">State / Union Territory *</label>
+              <select id="place-state" required><option value="">Select State / UT</option></select>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="place-pincode">PIN Code</label>
+              <input type="text" id="place-pincode" />
+            </div>
+            <div class="form-group">
+              <label for="place-lat">Latitude (India) *</label>
+              <input type="number" step="0.000001" id="place-lat" required />
+            </div>
+            <div class="form-group">
+              <label for="place-lon">Longitude (India) *</label>
+              <input type="number" step="0.000001" id="place-lon" required />
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="place-source">Information Source</label>
+              <input type="text" id="place-source" placeholder="e.g. Direct field visit, Official portal" />
+            </div>
+            <div class="form-group">
+              <label for="place-facility-info">Initial Facility Information (Optional)</label>
+              <input type="text" id="place-facility-info" placeholder="e.g. Ramp at east gate, lift available" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="place-notes">Description &amp; Accessibility Notes *</label>
+            <textarea id="place-notes" required placeholder="Describe the public place and any direct observations..."></textarea>
+          </div>
+          <div class="form-group">
+            <label for="place-evidence">Supporting Photo Evidence (JPG/PNG/WebP, max 5 MB)</label>
+            <input type="file" id="place-evidence" accept=".jpg,.jpeg,.png,.webp" multiple />
+          </div>
+          <button type="submit" class="btn btn-primary">Submit Place for Review</button>
+          <div id="place-submit-feedback" aria-live="polite"></div>
+        </form>
+      </section>
+
+      <section class="card">
+        <h2>Pick Coordinates on Map</h2>
+        <p class="muted">Click anywhere on the India map to fill in accurate latitude and longitude coordinates.</p>
+        <div id="pick-map" class="map-container" aria-label="Interactive coordinate picker map"></div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/submit.js"></script>
+</body>
+</html>

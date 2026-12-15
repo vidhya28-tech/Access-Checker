@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Community Contributions &amp; Suggestions — Access-Checker</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main id="main-content" class="container">
+    <h1>Community Accessibility Contributions &amp; Suggestions</h1>
+    <p class="lead">Approved observations and contributor suggestions across India. Submissions never modify verified accessibility data until reviewed by an administrator.</p>
+
+    <div style="display:flex;gap:0.75rem;flex-wrap:wrap;margin-bottom:1.5rem;">
+      <a href="/pages/submit-place.html" class="btn btn-primary">Suggest a New Place</a>
+      <a href="/pages/submit-report.html" class="btn btn-secondary">Report Accessibility</a>
+      <a href="/pages/user-dashboard.html" class="btn btn-outline">Track My Submissions</a>
+    </div>
+
+    <section class="card section">
+      <h2>Submit a Community Suggestion</h2>
+      <p class="muted">Suggest new places, missing facilities, place-description corrections, physical accessibility improvements, website improvements, or additional evidence.</p>
+      <div id="sug-auth-notice"></div>
+      <form id="community-suggestion-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="sug-type">Suggestion Category *</label>
+            <select id="sug-type" required>
+              <option value="new_place">New Place</option>
+              <option value="missing_facility">Missing Facility</option>
+              <option value="description_correction">Place-Description Correction</option>
+              <option value="accessibility_improvement">Accessibility Improvement</option>
+              <option value="website_improvement">Website Improvement</option>
+              <option value="additional_evidence">Additional Evidence</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="sug-place-id">Related Place ID (Optional)</label>
+            <input type="number" id="sug-place-id" min="1" placeholder="Leave blank for general/website suggestions" />
+          </div>
+          <div class="form-group">
+            <label for="sug-title">Suggestion Title *</label>
+            <input type="text" id="sug-title" required minlength="3" placeholder="Brief summary of suggestion" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="sug-desc">Details *</label>
+          <textarea id="sug-desc" required minlength="8" placeholder="Provide clear details, URLs, or context for review..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">Submit Suggestion</button>
+        <div id="sug-feedback" aria-live="polite"></div>
+      </form>
+    </section>
+
+    <section class="section">
+      <h2>Recently Approved Community Reports</h2>
+      <div id="community-feed-list" class="grid grid-2">
+        <p class="muted">Loading community feed...</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>Reviewed Community Suggestions</h2>
+      <div id="community-suggestions-list" class="grid grid-2">
+        <p class="muted">Loading approved suggestions...</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const box = document.getElementById("community-feed-list");
+      const sugBox = document.getElementById("community-suggestions-list");
+      const sugForm = document.getElementById("community-suggestion-form");
+      const sugFeedback = document.getElementById("sug-feedback");
+      const sugAuthNotice = document.getElementById("sug-auth-notice");
+
+      document.addEventListener("access:session-ready", (ev) => {
+        if (sugAuthNotice && (!ev.detail || !ev.detail.authenticated)) {
+          sugAuthNotice.innerHTML = '<div class="alert alert-warning">Please <a href="/pages/sign-in.html">Sign In</a> or <a href="/pages/create-account.html">Create an Account</a> to submit suggestions.</div>';
+        }
+      });
+
+      if (sugForm) {
+        sugForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          sugFeedback.innerHTML = "";
+          try {
+            const res = await AccessAPI.request("/api/community/suggestions", {
+              method: "POST",
+              body: {
+                suggestion_type: document.getElementById("sug-type").value,
+                place_id: document.getElementById("sug-place-id").value.trim() || null,
+                title: document.getElementById("sug-title").value.trim(),
+                description: document.getElementById("sug-desc").value.trim(),
+              },
+            });
+            sugFeedback.innerHTML = `<div class="alert alert-success">${AccessAPI.escapeHtml(res.message)} (Suggestion #${res.suggestion_id})</div>`;
+            sugForm.reset();
+          } catch (err) {
+            sugFeedback.innerHTML = `<div class="alert alert-error">${AccessAPI.escapeHtml(err.message)}</div>`;
+          }
+        });
+      }
+
+      try {
+        const [feedRes, sugRes] = await Promise.all([
+          AccessAPI.request("/api/community/feed"),
+          AccessAPI.request("/api/community/suggestions/public"),
+        ]);
+        const items = feedRes.items || [];
+        if (!items.length) {
+          box.innerHTML = '<div class="card card-cream"><h3>No approved community reports yet</h3><p class="muted" style="margin:0;">Be the first contributor to submit a verified observation with photo evidence.</p></div>';
+        } else {
+          box.innerHTML = items.map((r) => `
+            <article class="card">
+              <div style="display:flex;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+                <span class="origin-tag">${AccessAPI.escapeHtml(r.report_type)}</span>
+                ${r.proposed_status ? AccessAPI.statusBadgeHtml(r.proposed_status) : ""}
+              </div>
+              <h3 style="margin-top:0.5rem;">
+                ${r.place_id ? `<a href="/pages/place-details.html?id=${r.place_id}">${AccessAPI.escapeHtml(r.place_name || "Place #" + r.place_id)}</a>` : "Suggested Place"}
+              </h3>
+              <p class="muted">${AccessAPI.escapeHtml(r.facility_name || "")} &bull; ${AccessAPI.escapeHtml([r.city, r.state].filter(Boolean).join(", "))}</p>
+              <p>${AccessAPI.escapeHtml(r.notes)}</p>
+              <p class="muted" style="margin:0;">Contributor: ${AccessAPI.escapeHtml(r.contributor_name)}</p>
+            </article>
+          `).join("");
+        }
+
+        const sugs = sugRes.items || [];
+        if (!sugs.length) {
+          sugBox.innerHTML = '<div class="card card-cream"><h3>No reviewed public suggestions yet</h3><p class="muted" style="margin:0;">Submitted suggestions appear in your dashboard immediately and publicly once approved.</p></div>';
+        } else {
+          sugBox.innerHTML = sugs.map((s) => `
+            <article class="card">
+              <span class="origin-tag">${AccessAPI.escapeHtml(s.suggestion_type)}</span>
+              <h3 style="margin-top:0.5rem;">${AccessAPI.escapeHtml(s.title)}</h3>
+              ${s.place_id ? `<p class="muted"><a href="/pages/place-details.html?id=${s.place_id}">${AccessAPI.escapeHtml(s.place_name || "Place #" + s.place_id)}</a></p>` : ""}
+              <p>${AccessAPI.escapeHtml(s.description)}</p>
+              ${s.admin_response ? `<p class="muted"><strong>Admin Response:</strong> ${AccessAPI.escapeHtml(s.admin_response)}</p>` : ""}
+              <p class="muted" style="margin:0;">By ${AccessAPI.escapeHtml(s.contributor_name)}</p>
+            </article>
+          `).join("");
+        }
+      } catch (err) {
+        box.innerHTML = `<div class="alert alert-warning">${AccessAPI.escapeHtml(err.message)}</div>`;
+      }
+    });
+  </script>
+</body>
+</html>

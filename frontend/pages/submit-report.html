@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Report Accessibility — Access-Checker</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main id="main-content" class="container" style="max-width:820px;">
+    <h1>Report Accessibility Information</h1>
+    <p class="lead">Reports enter the moderation queue as <strong>pending</strong> (PENDING &rarr; UNDER REVIEW &rarr; APPROVED / REJECTED / MORE INFO NEEDED) and never automatically alter verified records.</p>
+    <div id="submit-auth-notice"></div>
+
+    <section class="card">
+      <form id="submit-report-form">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="report-place-search">Find Existing Place by Name / City</label>
+            <input type="text" id="report-place-search" placeholder="Type place name or city to search..." autocomplete="off" />
+            <small class="help-text">Select from matching places below or enter a Place ID directly.</small>
+          </div>
+          <div class="form-group">
+            <label for="report-place-select">Matching Places</label>
+            <select id="report-place-select">
+              <option value="">Search above or enter Place ID</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="report-place-id">Selected Place ID *</label>
+            <input type="number" id="report-place-id" min="1" required placeholder="e.g. 7481" />
+          </div>
+          <div class="form-group">
+            <label for="report-type">Report Type *</label>
+            <select id="report-type" required>
+              <option value="incorrect_info">1. Incorrect accessibility information</option>
+              <option value="missing_info">2. Missing facility information</option>
+              <option value="accessibility_barrier">3. Newly identified accessibility barrier</option>
+              <option value="photo_evidence">4. New photo evidence</option>
+              <option value="accessibility_suggestion">5. Accessibility improvement suggestion</option>
+              <option value="accessibility_observation">Accessibility observation (facility status)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="facility-fields" class="form-grid">
+          <div class="form-group">
+            <label for="report-facility-id">Facility</label>
+            <select id="report-facility-id"><option value="">General / Select Facility</option></select>
+          </div>
+          <div class="form-group">
+            <label for="report-current-status">Currently Displayed Status</label>
+            <select id="report-current-status">
+              <option value="">Not specified</option>
+              <option value="AVAILABLE">AVAILABLE</option>
+              <option value="UNAVAILABLE">UNAVAILABLE</option>
+              <option value="NOT VERIFIED">NOT VERIFIED</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="report-status">Suggested Corrected Status</label>
+            <select id="report-status">
+              <option value="">No status change suggested</option>
+              <option value="AVAILABLE">AVAILABLE</option>
+              <option value="UNAVAILABLE">UNAVAILABLE</option>
+              <option value="NOT VERIFIED">NOT VERIFIED</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="report-date">Observation Date</label>
+            <input type="date" id="report-date" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="report-notes">Description &amp; Evidence Notes *</label>
+          <textarea id="report-notes" required placeholder="Describe what you observed (slope, entrance steps, lift status, signage, barriers, or suggested correction)..."></textarea>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="report-evidence">Optional Photo Evidence (JPG, JPEG, PNG, WEBP, max 5 MB each)</label>
+            <input type="file" id="report-evidence" accept=".jpg,.jpeg,.png,.webp" multiple />
+          </div>
+          <div class="form-group">
+            <label for="report-caption">Photo Caption</label>
+            <input type="text" id="report-caption" placeholder="e.g. Main entrance ramp with handrail" />
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Submit Report</button>
+        <div id="report-submit-feedback" aria-live="polite"></div>
+      </form>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/submit.js"></script>
+</body>
+</html>

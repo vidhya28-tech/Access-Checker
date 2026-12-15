@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact &amp; Support — Access-Checker</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main id="main-content" class="container" style="max-width:680px;">
+    <h1>Contact Access-Checker</h1>
+    <p class="lead">Send feedback, accessibility support requests, dataset corrections, or institution inquiries.</p>
+
+    <section class="card">
+      <form id="contact-form">
+        <div class="form-grid">
+          <div class="form-group"><label for="contact-name">Your Name *</label><input type="text" id="contact-name" required /></div>
+          <div class="form-group"><label for="contact-email">Email Address *</label><input type="email" id="contact-email" required /></div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="contact-category">Topic</label>
+            <select id="contact-category">
+              <option value="general">General Inquiry</option>
+              <option value="accessibility_issue">Website Accessibility Issue</option>
+              <option value="dataset_correction">Dataset / Attribution Correction</option>
+              <option value="institution_support">Institution Onboarding</option>
+            </select>
+          </div>
+          <div class="form-group"><label for="contact-subject">Subject *</label><input type="text" id="contact-subject" required /></div>
+        </div>
+        <div class="form-group"><label for="contact-message">Message *</label><textarea id="contact-message" required minlength="10"></textarea></div>
+        <button type="submit" class="btn btn-primary">Send Message</button>
+        <div id="contact-feedback" aria-live="polite"></div>
+      </form>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const form = document.getElementById("contact-form");
+      const feedback = document.getElementById("contact-feedback");
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        feedback.innerHTML = "";
+        try {
+          const res = await AccessAPI.request("/api/contact", {
+            method: "POST",
+            body: {
+              name: document.getElementById("contact-name").value.trim(),
+              email: document.getElementById("contact-email").value.trim(),
+              category: document.getElementById("contact-category").value,
+              subject: document.getElementById("contact-subject").value.trim(),
+              message: document.getElementById("contact-message").value.trim(),
+            },
+          });
+          feedback.innerHTML = `<div class="alert alert-success">${AccessAPI.escapeHtml(res.message)} (Ticket #${res.ticket_id})</div>`;
+          form.reset();
+        } catch (err) {
+          feedback.innerHTML = `<div class="alert alert-error">${AccessAPI.escapeHtml(err.message)}</div>`;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

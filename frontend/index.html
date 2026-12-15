@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Access-Checker — India Public Place Accessibility Platform</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main id="main-content" class="container">
+    <section class="hero">
+      <span class="hero-badge">India-Wide Public Place Discovery Platform</span>
+      <h1>Discover Public Places Across India</h1>
+      <p class="lead">
+        Explore public places across India using geographic discovery. Verified accessibility information is displayed only where reliable facility data is available.
+      </p>
+
+      <form id="home-search-form" class="hero-search" role="search" aria-label="Search public places">
+        <div>
+          <label for="home-query" class="skip-link">Place name or city</label>
+          <input type="text" id="home-query" placeholder="Search place name, hospital, station, or city..." />
+        </div>
+        <div>
+          <label for="home-state" class="skip-link">State or Union Territory</label>
+          <select id="home-state">
+            <option value="">All States &amp; UTs</option>
+          </select>
+        </div>
+        <div>
+          <label for="home-category" class="skip-link">Category</label>
+          <select id="home-category">
+            <option value="">All Categories</option>
+          </select>
+        </div>
+        <button type="submit" class="btn btn-primary">Search Places</button>
+      </form>
+
+      <div style="margin-top:1.25rem;display:flex;flex-wrap:wrap;gap:0.75rem;">
+        <a href="/pages/explore.html" class="btn btn-secondary">Explore Places &amp; Map</a>
+        <a href="/pages/submit-report.html" class="btn btn-outline">Report Accessibility</a>
+        <a href="/pages/accessibility-guide.html" class="btn btn-outline">Read Accessibility Guide</a>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2>How the Status System Works</h2>
+        <a href="/pages/accessibility-guide.html">Full 14-Facility Guide</a>
+      </div>
+      <div class="grid grid-3">
+        <article class="card">
+          <p><span class="status-badge status-available">&#10003; AVAILABLE</span></p>
+          <h3>Confirmed Present &amp; Usable</h3>
+          <p class="muted">Reliable evidence (verified audit, photo evidence, or approved institution/community report) confirms the facility is present and usable.</p>
+        </article>
+        <article class="card">
+          <p><span class="status-badge status-unavailable">&#10007; UNAVAILABLE</span></p>
+          <h3>Confirmed Absent or Unusable</h3>
+          <p class="muted">Reliable evidence confirms the facility is absent, blocked, or unusable—so visitors are warned accurately in advance.</p>
+        </article>
+        <article class="card">
+          <p><span class="status-badge status-not-verified">&#63; NOT VERIFIED</span></p>
+          <h3>Insufficient Evidence</h3>
+          <p class="muted">Missing data always remains NOT VERIFIED. We never assume a facility is available or unavailable without real evidence.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2>Public Place Categories</h2>
+        <a href="/pages/explore.html">Browse All</a>
+      </div>
+      <div id="home-categories-grid" class="grid grid-4">
+        <p class="muted">Loading categories...</p>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-header">
+        <h2>Recently Updated Places (Live Database)</h2>
+        <a href="/pages/explore.html">Explore Full Directory</a>
+      </div>
+      <div id="home-recent-places" class="grid grid-3">
+        <p class="muted">Loading places from database...</p>
+      </div>
+    </section>
+
+    <section class="section card card-sage">
+      <h2>How Access-Checker Works</h2>
+      <div class="grid grid-3">
+        <div>
+          <h3>1. Real Geographic Discovery</h3>
+          <p class="muted">Public place locations are collected from legitimate open-data sources and validated against India's state and district boundaries.</p>
+        </div>
+        <div>
+          <h3>2. Independent Facility Tracking</h3>
+          <p class="muted">Each place tracks 14 accessibility facilities individually—from wheelchair entrances and ramps to tactile paving and Braille signage.</p>
+        </div>
+        <div>
+          <h3>3. Moderated Verification</h3>
+          <p class="muted">Community contributors and institutions submit observations with photo evidence; administrators review before updating verified records.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid grid-2 section">
+      <article class="card">
+        <h2>Community Contributions</h2>
+        <p class="muted">Observed a ramp, elevator, accessible toilet, or barrier at a public place? Help fellow citizens by submitting verified observations and photo evidence.</p>
+        <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+          <a href="/pages/create-account.html" class="btn btn-primary">Join as Contributor</a>
+          <a href="/pages/community.html" class="btn btn-outline">View Community Activity</a>
+        </div>
+      </article>
+      <article class="card">
+        <h2>Institution Participation</h2>
+        <p class="muted">Hospitals, universities, transport hubs, and civic offices can register an Institution account to publish facility documentation and request verification.</p>
+        <div style="display:flex;gap:0.65rem;flex-wrap:wrap;">
+          <a href="/pages/create-account.html" class="btn btn-secondary">Register Institution</a>
+          <a href="/pages/institution-dashboard.html" class="btn btn-outline">Institution Dashboard</a>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/home.js"></script>
+</body>
+</html>

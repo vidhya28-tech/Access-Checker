@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Accessibility Guide — Access-Checker</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main id="main-content" class="container">
+    <h1>Accessibility Guide &amp; Verification Standards</h1>
+    <p class="lead">Access-Checker evaluates public places across 14 distinct accessibility facilities so every visitor knows what is genuinely usable before traveling.</p>
+
+    <section class="section">
+      <h2>Understanding Verification Statuses</h2>
+      <div class="grid grid-3">
+        <article class="card">
+          <p><span class="status-badge status-available">&#10003; AVAILABLE</span></p>
+          <h3>Verified Available</h3>
+          <p class="muted">Backed by reviewed observation notes, photo evidence, or approved institution/admin inspection confirming the facility works safely.</p>
+        </article>
+        <article class="card">
+          <p><span class="status-badge status-unavailable">&#10007; UNAVAILABLE</span></p>
+          <h3>Verified Unavailable</h3>
+          <p class="muted">Backed by evidence showing the facility is absent, locked, out of order, or obstructed.</p>
+        </article>
+        <article class="card">
+          <p><span class="status-badge status-not-verified">&#63; NOT VERIFIED</span></p>
+          <h3>Insufficient Evidence</h3>
+          <p class="muted">Missing data always stays NOT VERIFIED. Place discovery from OpenStreetMap or directories does not imply accessibility.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section">
+      <h2>The 14 Facilities Tracked Independently</h2>
+      <div id="guide-facilities-list" class="grid grid-2">
+        <p class="muted">Loading facility definitions...</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const box = document.getElementById("guide-facilities-list");
+      try {
+        const res = await AccessAPI.request("/api/facilities");
+        box.innerHTML = (res.facilities || [])
+          .map((f) => `<article class="card"><h3>${AccessAPI.escapeHtml(f.name)}</h3><p class="muted" style="margin:0;">${AccessAPI.escapeHtml(f.description)}</p></article>`)
+          .join("");
+      } catch (err) {
+        box.innerHTML = `<div class="alert alert-warning">${AccessAPI.escapeHtml(err.message)}</div>`;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Institution Dashboard — Access-Checker</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main id="main-content" class="container">
+    <div class="section-header">
+      <h1>Institution Dashboard</h1>
+      <span id="inst-ver-badge" class="origin-tag">Verification status: pending</span>
+    </div>
+
+    <div id="institution-dashboard-root">
+      <div class="grid grid-2 section">
+        <section class="card">
+          <h2>Institution Profile</h2>
+          <form id="inst-profile-form">
+            <div class="form-group"><label for="inst-org-name">Organization Name *</label><input type="text" id="inst-org-name" required /></div>
+            <div class="form-grid">
+              <div class="form-group"><label for="inst-type">Institution Type *</label><input type="text" id="inst-type" required /></div>
+              <div class="form-group"><label for="inst-reg-no">Registration Number</label><input type="text" id="inst-reg-no" /></div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group"><label for="inst-email">Official Email *</label><input type="email" id="inst-email" required /></div>
+              <div class="form-group"><label for="inst-phone">Phone</label><input type="text" id="inst-phone" /></div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group"><label for="inst-city">City</label><input type="text" id="inst-city" /></div>
+              <div class="form-group"><label for="inst-state">State / UT</label><select id="inst-state"><option value="">Select State</option></select></div>
+            </div>
+            <button type="submit" class="btn btn-primary">Save Institution Profile</button>
+            <div id="inst-profile-feedback" aria-live="polite"></div>
+          </form>
+        </section>
+
+        <section class="card">
+          <h2>Submit Place / Facility Info / Verification Request</h2>
+          <form id="inst-submission-form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="inst-sub-type">Submission Type</label>
+                <select id="inst-sub-type">
+                  <option value="new_place">New Place</option>
+                  <option value="facility_update">Facility Information Update</option>
+                  <option value="verification_request">Verification Request</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="inst-existing-place-id">Existing Place ID (for updates)</label>
+                <input type="number" id="inst-existing-place-id" min="1" />
+              </div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group"><label for="inst-place-name">Place Name (if new)</label><input type="text" id="inst-place-name" /></div>
+              <div class="form-group"><label for="inst-place-cat">Category</label><select id="inst-place-cat"><option value="">Select Category</option></select></div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group"><label for="inst-place-city">City</label><input type="text" id="inst-place-city" /></div>
+              <div class="form-group"><label for="inst-place-state">State / UT</label><select id="inst-place-state"><option value="">Select State</option></select></div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group"><label for="inst-place-lat">Latitude</label><input type="number" step="0.000001" id="inst-place-lat" /></div>
+              <div class="form-group"><label for="inst-place-lon">Longitude</label><input type="number" step="0.000001" id="inst-place-lon" /></div>
+            </div>
+            <div class="form-grid">
+              <div class="form-group"><label for="inst-fac-id">Facility (optional)</label><select id="inst-fac-id"><option value="">None / Place only</option></select></div>
+              <div class="form-group">
+                <label for="inst-fac-status">Facility Status</label>
+                <select id="inst-fac-status">
+                  <option value="AVAILABLE">AVAILABLE</option>
+                  <option value="UNAVAILABLE">UNAVAILABLE</option>
+                  <option value="NOT VERIFIED">NOT VERIFIED</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group"><label for="inst-sub-notes">Evidence Notes</label><textarea id="inst-sub-notes"></textarea></div>
+            <div class="form-group"><label for="inst-evidence">Upload Evidence Photos</label><input type="file" id="inst-evidence" accept=".jpg,.jpeg,.png,.webp" multiple /></div>
+            <button type="submit" class="btn btn-secondary">Submit for Admin Verification</button>
+            <div id="inst-sub-feedback" aria-live="polite"></div>
+          </form>
+        </section>
+      </div>
+
+      <section class="card section">
+        <h2>Submission History &amp; Review Status</h2>
+        <div id="inst-submissions-list">Loading...</div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/dashboards.js"></script>
+</body>
+</html>

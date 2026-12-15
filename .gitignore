@@ -1,0 +1,65 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+ENV/
+env/
+.pytest_cache/
+htmlcov/
+.coverage
+
+# Environment & Secrets
+.env
+.env.local
+*.local.json
+
+# Uploads & Runtime Logs
+uploads/*
+!uploads/.gitkeep
+*.log
+logs/
+
+# Large Raw Datasets (keep folder structure & small metadata/reports)
+data/raw/*/*.osm.pbf
+data/raw/*/*.zip
+*.tmp
+*.bak
+
+# IDE & OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# Database backups and local database files
+database/backups/
+*.db
+*.sqlite
+*.sqlite3
+
+# Large datasets - exclude from GitHub
+data/raw/
+!data/raw/boundaries/
+data/raw/boundaries/*
+!data/raw/boundaries/india_states.geojson
+!data/raw/boundaries/india_districts.geojson
+data/processed/
+data/external/
+data/user_provided/
+data/sample/
+data/reports/
+
+# Allow only required boundary files
+!data/raw/
+data/raw/*
+!data/raw/boundaries/
+data/raw/boundaries/*
+!data/raw/boundaries/india_states.geojson
+!data/raw/boundaries/india_districts.geojson
+
+# Empty accidental file
+/python

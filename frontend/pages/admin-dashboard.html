@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard — Access-Checker</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div id="site-header"></div>
+
+  <main id="main-content" class="container">
+    <h1>Administrator Moderation &amp; Governance Dashboard</h1>
+    <p class="lead">All metrics below are computed live from MySQL database records.</p>
+
+    <div id="admin-dashboard-root">
+      <section id="admin-stats-grid" class="grid grid-4 section"></section>
+
+      <section id="karnataka-coverage-section" class="card section">
+        <h2>Karnataka-Wide Coverage &amp; Verification Dashboard</h2>
+        <p class="muted">Live MySQL coverage across Karnataka&rsquo;s 31 official districts, all 11 public place categories, 14 accessibility facilities, discovered evidence queues, and data sources.</p>
+        <div id="karnataka-coverage-box">Loading Karnataka coverage...</div>
+      </section>
+
+      <section class="card section">
+        <h2>Direct Facility Verification (Evidence Required)</h2>
+        <p class="muted">Marking a facility <code>AVAILABLE</code> or <code>UNAVAILABLE</code> requires traceable evidence, an observation date, and a verification method.</p>
+        <form id="admin-verify-form" class="form-grid">
+          <div class="form-group"><label for="admin-place-id">Place ID *</label><input type="number" id="admin-place-id" min="1" required /></div>
+          <div class="form-group"><label for="admin-fac-id">Facility *</label><select id="admin-fac-id" required><option value="">Select Facility</option></select></div>
+          <div class="form-group">
+            <label for="admin-fac-status">Verified Status *</label>
+            <select id="admin-fac-status">
+              <option value="AVAILABLE">AVAILABLE</option>
+              <option value="UNAVAILABLE">UNAVAILABLE</option>
+              <option value="NOT VERIFIED">NOT VERIFIED</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="admin-ver-method">Verification Method *</label>
+            <select id="admin-ver-method">
+              <option value="admin_site_audit">Admin Site Audit</option>
+              <option value="photo_evidence_review">Photo Evidence Review</option>
+              <option value="document_review">Official Document Review</option>
+              <option value="institution_attestation">Institution Attestation</option>
+              <option value="community_corroborated">Community Corroborated</option>
+              <option value="conflict_review">Conflict Review</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="admin-conf-level">Confidence Level</label>
+            <select id="admin-conf-level">
+              <option value="verified_evidence">Verified Evidence</option>
+              <option value="conditional">Conditional / Limited</option>
+              <option value="unverified">Unverified</option>
+              <option value="conflicting">Conflicting</option>
+            </select>
+          </div>
+          <div class="form-group"><label for="admin-obs-date">Observation Date *</label><input type="date" id="admin-obs-date" required /></div>
+          <div class="form-group"><label for="admin-ev-summary">Traceable Evidence Summary *</label><input type="text" id="admin-ev-summary" required minlength="5" placeholder="Describe inspected photo, audit, or document..." /></div>
+          <div class="form-group"><label for="admin-limitations">Limitations / Context Note</label><input type="text" id="admin-limitations" placeholder="e.g. Steep ramp, ground floor only" /></div>
+          <div class="form-group"><label for="admin-ver-notes">Verification Notes</label><input type="text" id="admin-ver-notes" /></div>
+          <div class="form-group" style="justify-content:flex-end;">
+            <button type="submit" class="btn btn-primary">Record Verification</button>
+          </div>
+        </form>
+        <div id="admin-verify-feedback" aria-live="polite"></div>
+      </section>
+
+      <section class="card section">
+        <h2>Flagged Conflicts &amp; Outdated Observations</h2>
+        <div id="admin-conflicts-box">Loading...</div>
+      </section>
+
+      <section class="card section">
+        <div class="section-header">
+          <h2>Community Submission Queue (Evidence &amp; Conflict Inspection)</h2>
+          <div style="display:flex;gap:0.5rem;align-items:center;">
+            <label for="admin-report-status-filter" style="margin:0;">Status:</label>
+            <select id="admin-report-status-filter" style="width:auto;">
+              <option value="">All Statuses</option>
+              <option value="pending">Pending</option>
+              <option value="under_review">Under Review</option>
+              <option value="more_info_needed">More Info Needed</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+              <option value="withdrawn">Withdrawn</option>
+            </select>
+          </div>
+        </div>
+        <div id="admin-reports-box">Loading...</div>
+      </section>
+
+      <section class="card section">
+        <h2>Uploaded Photo Evidence Queue</h2>
+        <p class="muted">Inspect uploaded contributor &amp; institution photos before approving or rejecting evidence.</p>
+        <div id="admin-evidence-box">Loading...</div>
+      </section>
+
+      <section class="card section">
+        <h2>Community Suggestions Review</h2>
+        <div id="admin-suggestions-box">Loading...</div>
+      </section>
+
+      <section class="card section">
+        <h2>Institution Submissions</h2>
+        <div id="admin-inst-box">Loading...</div>
+      </section>
+
+      <section class="card section">
+        <h2>Universal Accessibility Evidence Review (All Places &amp; 14 Facilities)</h2>
+        <p class="muted">Filter automatically discovered OSM tags, official website statements, and institutional PDFs by state, district, category, facility, or review status. Approve or reject each facility independently.</p>
+        <form id="admin-disc-filter-form" class="form-grid" style="margin-bottom:1rem;">
+          <div class="form-group"><label for="disc-filter-q">Search Place / Snippet</label><input type="text" id="disc-filter-q" placeholder="Name or text..." /></div>
+          <div class="form-group"><label for="disc-filter-state">State / UT</label><select id="disc-filter-state"><option value="">All States &amp; UTs</option></select></div>
+          <div class="form-group"><label for="disc-filter-district">District</label><input type="text" id="disc-filter-district" placeholder="District..." /></div>
+          <div class="form-group"><label for="disc-filter-category">Category</label><select id="disc-filter-category"><option value="">All Categories</option></select></div>
+          <div class="form-group"><label for="disc-filter-facility">Facility</label><select id="disc-filter-facility"><option value="">All 14 Facilities</option></select></div>
+          <div class="form-group">
+            <label for="disc-filter-status">Review Status</label>
+            <select id="disc-filter-status">
+              <option value="pending_review">Pending Review</option>
+              <option value="conflicting">Conflicting</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+              <option value="all">All Statuses</option>
+            </select>
+          </div>
+          <div class="form-group" style="justify-content:flex-end;">
+            <button type="submit" class="btn btn-secondary btn-sm">Filter Evidence</button>
+          </div>
+        </form>
+        <div id="admin-discovered-box">Loading...</div>
+      </section>
+
+      <section class="card section">
+        <h2>OSM Places with Unverified Accessibility Tags</h2>
+        <p class="muted">Original OpenStreetMap tags mapped to individual facilities. All remain <strong>NOT VERIFIED</strong> until backed by approved evidence.</p>
+        <div id="admin-osm-box">Loading...</div>
+      </section>
+
+      <section class="card section">
+        <h2>Data Sources &amp; Dataset Import Batches</h2>
+        <div id="admin-datasets-box">Loading...</div>
+      </section>
+
+      <section class="card section">
+        <h2>Registered Users</h2>
+        <div id="admin-users-box">Loading...</div>
+      </section>
+
+      <section class="card section">
+        <h2>Recent Audit Logs</h2>
+        <div id="admin-audit-box">Loading...</div>
+      </section>
+    </div>
+  </main>
+
+  <div id="site-footer"></div>
+  <script src="/js/api.js"></script>
+  <script src="/js/layout.js"></script>
+  <script src="/js/dashboards.js"></script>
+</body>
+</html>

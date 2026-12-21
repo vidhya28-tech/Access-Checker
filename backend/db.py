@@ -6,7 +6,7 @@ from __future__ import annotations
 from contextlib import contextmanager
 from threading import Lock
 from typing import Any, Dict, Iterable, List, Optional
-
+import time
 import pymysql
 from flask import current_app
 from pymysql.cursors import DictCursor
@@ -78,7 +78,7 @@ def _get_pool(cfg: Dict[str, Any]) -> PooledDB:
 
 
 def get_connection(cfg: Optional[Dict[str, Any]] = None):
-    """Get a pooled MySQL connection or use a configured test connector."""
+    """Get a pooled MySQL connection and log slow connection acquisition."""
 
     if cfg is None:
         cfg = current_app.config
@@ -87,8 +87,19 @@ def get_connection(cfg: Optional[Dict[str, Any]] = None):
     if callable(custom_connector):
         return custom_connector(cfg)
 
+    started = time.perf_counter()
+
     try:
-        return _get_pool(cfg).connection()
+        conn = _get_pool(cfg).connection()
+        elapsed = time.perf_counter() - started
+
+        if elapsed >= 0.5:
+            current_app.logger.warning(
+                "DB_POOL_WAIT_SLOW seconds=%.3f", elapsed
+            )
+
+        return conn
+
     except DatabaseUnavailableError:
         raise
     except pymysql.MySQLError as exc:

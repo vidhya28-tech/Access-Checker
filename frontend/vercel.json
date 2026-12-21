@@ -1,5 +1,4 @@
-﻿@'
-{
+﻿{
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
@@ -12,4 +11,3 @@
     }
   ]
 }
-'@ | Set-Content .\frontend\vercel.json -Encoding utf8

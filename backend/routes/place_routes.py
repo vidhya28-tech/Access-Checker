@@ -1,4 +1,4 @@
-"""Public places, categories, locations, search, nearby, and map API routes."""
+﻿"""Public places, categories, locations, search, nearby, and map API routes."""
 
 from __future__ import annotations
 
@@ -169,26 +169,10 @@ def api_refresh_place_discovery(place_id: int):
     force = str(request.args.get("force", "1")).lower() in {"1", "true", "yes"}
     res = enrich_place_website_evidence(place_id, force_refresh=force)
     detail = get_place_detail(place_id)
+
     if not detail:
         return jsonify({"error": "Public place not found."}), 404
-    return jsonify({"enrichment": res, "place": detail})
 
-
-@places_bp.get("/places/karnataka-coverage")
-def api_karnataka_coverage():
-    return jsonify(get_karnataka_coverage_stats())
-   
-
-
-@places_bp.post("/places/<int:place_id>/refresh-discovery")
-@rate_limit("general")
-@csrf_required
-def api_refresh_place_discovery(place_id: int):
-    force = str(request.args.get("force", "1")).lower() in {"1", "true", "yes"}
-    res = enrich_place_website_evidence(place_id, force_refresh=force)
-    detail = get_place_detail(place_id)
-    if not detail:
-        return jsonify({"error": "Public place not found."}), 404
     return jsonify({"enrichment": res, "place": detail})
 
 
@@ -208,7 +192,6 @@ def api_karnataka_coverage():
         _coverage_cache["expires_at"] = current_time + 300
 
         return jsonify(data)
-
 
 @places_bp.get("/places/<int:place_id>")
 def api_place_detail(place_id: int):
@@ -287,3 +270,4 @@ def api_place_route(place_id: int):
             "external_osm_directions_url": osm_url,
             "accessibility_notice": "Navigation route is separate from accessibility verification.",
         })
+

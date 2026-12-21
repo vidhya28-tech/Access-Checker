@@ -10,3 +10,4 @@ pypdf>=4.0.0
 pytest>=8.0.0
 
 gunicorn
+DBUtils>=3.1.2,<4

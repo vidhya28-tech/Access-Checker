@@ -168,23 +168,64 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     if (placeSearchInput && placeSelect) {
       let timer = null;
+      let searchSequence = 0;
+
       placeSearchInput.addEventListener("input", () => {
         clearTimeout(timer);
+
         const q = placeSearchInput.value.trim();
+        const requestId = ++searchSequence;
+
+        if (q.length < 2) {
+          placeSelect.innerHTML =
+            '<option value="">Type at least 2 characters to search</option>';
+          return;
+        }
+
+        placeSelect.innerHTML =
+          '<option value="">Searching places...</option>';
+
         timer = setTimeout(async () => {
-          if (q.length < 2) return;
           try {
-            const res = await AccessAPI.request(`/api/places?q=${encodeURIComponent(q)}&page_size=20`);
-            const items = res.items || [];
-            placeSelect.innerHTML = `<option value="">${items.length ? "Select a matching place" : "No matching places found"}</option>`;
+            const res = await AccessAPI.request(
+              `/api/places?q=${encodeURIComponent(q)}&page_size=20`
+            );
+
+            // Ignore outdated search responses.
+            if (requestId !== searchSequence) return;
+
+            const items = Array.isArray(res.items) ? res.items : [];
+
+            placeSelect.innerHTML = "";
+
+            const firstOption = document.createElement("option");
+            firstOption.value = "";
+            firstOption.textContent = items.length
+              ? "Select a matching place"
+              : "No matching places found";
+            placeSelect.appendChild(firstOption);
+
             items.forEach((p) => {
               const opt = document.createElement("option");
               opt.value = p.id;
-              opt.textContent = `#${p.id} — ${p.name} (${[p.city, p.state].filter(Boolean).join(", ")})`;
+
+              const location = [p.city, p.state]
+                .filter(Boolean)
+                .join(", ");
+
+              opt.textContent =
+                `#${p.id} — ${p.name}${location ? ` (${location})` : ""}`;
+
               placeSelect.appendChild(opt);
             });
-          } catch {
-            // Ignore search error while typing
+
+          } catch (err) {
+            if (requestId !== searchSequence) return;
+
+            placeSelect.innerHTML =
+              '<option value="">Search failed. Please try again.</option>';
+
+            console.error("Place autocomplete error:", err);
           }
         }, 250);
       });
@@ -196,6 +237,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
       });
     }
+
 
     placeIdInput.addEventListener("change", () => loadSelectedPlaceStatus(placeIdInput.value.trim()));
     facilitySelect.addEventListener("change", syncDisplayedFacilityStatus);

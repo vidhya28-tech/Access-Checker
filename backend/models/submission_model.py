@@ -548,19 +548,29 @@ def create_institution_submission(
     return sub_id
 
 
-def list_institution_submissions(institution_id: Optional[int] = None, status_filter: Optional[str] = None) -> List[Dict[str, Any]]:
+
+def list_institution_submissions(
+    institution_id: Optional[int] = None,
+    status_filter: Optional[str] = None,
+) -> List[Dict[str, Any]]:
+    """List institution submissions and fetch all evidence files in one batch."""
     clauses = []
     params: List[Any] = []
+
     if institution_id is not None:
         clauses.append("s.institution_id = %s")
         params.append(institution_id)
+
     if status_filter in {"pending", "under_review", "approved", "rejected", "more_info_needed"}:
         clauses.append("s.status = %s")
         params.append(status_filter)
+
     where_sql = f"WHERE {' AND '.join(clauses)}" if clauses else ""
+
     rows = query_all(
         f"""
-        SELECT s.*, i.organization_name, i.verification_status AS institution_verification_status,
+        SELECT s.*, i.organization_name,
+               i.verification_status AS institution_verification_status,
                p.name AS place_name, u.full_name AS submitter_name
         FROM institution_submissions s
         JOIN institutions i ON i.id = s.institution_id
@@ -572,14 +582,34 @@ def list_institution_submissions(institution_id: Optional[int] = None, status_fi
         """,
         params,
     )
+
+    if not rows:
+        return rows
+
+    submission_ids = [sub["id"] for sub in rows]
+    placeholders = ", ".join(["%s"] * len(submission_ids))
+
+    evidence_rows = query_all(
+        f"""
+        SELECT id, institution_submission_id, file_name, stored_path,
+               mime_type, caption, review_status, review_notes, created_at
+        FROM report_evidence
+        WHERE institution_submission_id IN ({placeholders})
+        ORDER BY created_at ASC
+        """,
+        submission_ids,
+    )
+
+    evidence_by_submission = {sub_id: [] for sub_id in submission_ids}
+
+    for evidence in evidence_rows:
+        evidence_by_submission[evidence["institution_submission_id"]].append({
+            key: value
+            for key, value in evidence.items()
+            if key != "institution_submission_id"
+        })
+
     for sub in rows:
-        sub["evidence_files"] = query_all(
-            """
-            SELECT id, file_name, stored_path, mime_type, caption, review_status, review_notes, created_at
-            FROM report_evidence
-            WHERE institution_submission_id = %s
-            ORDER BY created_at ASC
-            """,
-            (sub["id"],),
-        )
+        sub["evidence_files"] = evidence_by_submission[sub["id"]]
+
     return rows

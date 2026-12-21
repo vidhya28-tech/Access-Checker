@@ -29,57 +29,132 @@ admin_bp = Blueprint("admin", __name__, url_prefix="/api/admin")
 
 @admin_bp.get("/stats")
 @role_required("admin")
-def admin_stats():
-    """Return real database-calculated statistics (never hardcoded)."""
-    users_row = query_one("SELECT COUNT(*) AS total FROM users")
-    places_row = query_one("SELECT COUNT(*) AS total FROM places WHERE is_active = 1")
-    verified_places_row = query_one("SELECT COUNT(*) AS total FROM places WHERE is_active = 1 AND verification_status = 'verified'")
-    comm_counts = query_all("SELECT status, COUNT(*) AS cnt FROM community_reports GROUP BY status")
-    inst_counts = query_all("SELECT status, COUNT(*) AS cnt FROM institution_submissions GROUP BY status")
-    obs_verified = query_one("SELECT COUNT(*) AS total FROM facility_observations WHERE is_verified = 1")
-    vh_count = query_one("SELECT COUNT(*) AS total FROM verification_history")
-    batches_count = query_one("SELECT COUNT(*) AS total FROM dataset_import_batches")
-    sug_counts = query_all("SELECT status, COUNT(*) AS cnt FROM community_suggestions GROUP BY status")
-    ev_counts = query_all("SELECT review_status, COUNT(*) AS cnt FROM report_evidence GROUP BY review_status")
-    missing_geo = query_one(
-        "SELECT COUNT(*) AS total FROM places WHERE is_active = 1 AND (district IS NULL OR district = '' OR city IS NULL OR city = '')"
-    )
 
-    comm_map = {r["status"]: int(r["cnt"]) for r in comm_counts}
-    inst_map = {r["status"]: int(r["cnt"]) for r in inst_counts}
-    sug_map = {r["status"]: int(r["cnt"]) for r in sug_counts}
-    ev_map = {r["review_status"]: int(r["cnt"]) for r in ev_counts}
-    total_reports = sum(comm_map.values())
+
+def admin_stats():
+    """Return database-calculated admin statistics using one DB query."""
+
+    row = query_one("""
+        SELECT
+            (SELECT COUNT(*) FROM users) AS total_users,
+
+            (SELECT COUNT(*) FROM places
+             WHERE is_active = 1) AS total_places,
+
+            (SELECT COUNT(*) FROM places
+             WHERE is_active = 1
+             AND verification_status = 'verified') AS verified_places,
+
+            (SELECT COUNT(*) FROM community_reports) AS total_reports,
+
+            (SELECT COUNT(*) FROM community_reports
+             WHERE status = 'pending') AS pending_reports,
+
+            (SELECT COUNT(*) FROM community_reports
+             WHERE status = 'under_review') AS under_review_reports,
+
+            (SELECT COUNT(*) FROM community_reports
+             WHERE status = 'approved') AS approved_reports,
+
+            (SELECT COUNT(*) FROM community_reports
+             WHERE status = 'rejected') AS rejected_reports,
+
+            (SELECT COUNT(*) FROM community_reports
+             WHERE status = 'more_info_needed') AS more_info_needed_reports,
+
+            (SELECT COUNT(*) FROM community_reports
+             WHERE status = 'withdrawn') AS withdrawn_reports,
+
+            (SELECT COUNT(*) FROM institution_submissions
+             WHERE status = 'pending') AS institution_pending,
+
+            (SELECT COUNT(*) FROM institution_submissions
+             WHERE status = 'approved') AS institution_approved,
+
+            (SELECT COUNT(*) FROM institution_submissions
+             WHERE status = 'rejected') AS institution_rejected,
+
+            (SELECT COUNT(*) FROM community_suggestions)
+                AS total_suggestions,
+
+            (SELECT COUNT(*) FROM community_suggestions
+             WHERE status IN ('pending', 'under_review'))
+                AS pending_suggestions,
+
+            (SELECT COUNT(*) FROM report_evidence)
+                AS total_uploaded_photos,
+
+            (SELECT COUNT(*) FROM report_evidence
+             WHERE review_status = 'pending') AS pending_photos,
+
+            (SELECT COUNT(*) FROM report_evidence
+             WHERE review_status = 'approved') AS approved_photos,
+
+            (SELECT COUNT(*) FROM report_evidence
+             WHERE review_status = 'rejected') AS rejected_photos,
+
+            (SELECT COUNT(*) FROM facility_observations
+             WHERE is_verified = 1) AS verified_observations,
+
+            (SELECT COUNT(*) FROM verification_history)
+                AS verification_activity_count,
+
+            (SELECT COUNT(*) FROM dataset_import_batches)
+                AS dataset_import_batches,
+
+            (SELECT COUNT(*) FROM places
+             WHERE is_active = 1
+             AND (district IS NULL OR district = ''
+                  OR city IS NULL OR city = ''))
+                AS places_missing_city_or_district
+    """)
+
+    if not row:
+        return jsonify({"error": "Unable to load admin statistics."}), 500
 
     return jsonify({
         "stats": {
-            "total_users": int(users_row["total"]) if users_row else 0,
-            "total_places": int(places_row["total"]) if places_row else 0,
-            "verified_places": int(verified_places_row["total"]) if verified_places_row else 0,
-            "total_reports": total_reports,
-            "pending_reports": comm_map.get("pending", 0),
-            "under_review_reports": comm_map.get("under_review", 0),
-            "approved_reports": comm_map.get("approved", 0),
-            "rejected_reports": comm_map.get("rejected", 0),
-            "more_info_needed_reports": comm_map.get("more_info_needed", 0),
-            "withdrawn_reports": comm_map.get("withdrawn", 0),
-            "pending_submissions": comm_map.get("pending", 0) + inst_map.get("pending", 0),
-            "approved_submissions": comm_map.get("approved", 0) + inst_map.get("approved", 0),
-            "rejected_submissions": comm_map.get("rejected", 0) + inst_map.get("rejected", 0),
-            "community_pending": comm_map.get("pending", 0),
-            "institution_pending": inst_map.get("pending", 0),
-            "total_suggestions": sum(sug_map.values()),
-            "pending_suggestions": sug_map.get("pending", 0) + sug_map.get("under_review", 0),
-            "total_uploaded_photos": sum(ev_map.values()),
-            "pending_photos": ev_map.get("pending", 0),
-            "approved_photos": ev_map.get("approved", 0),
-            "rejected_photos": ev_map.get("rejected", 0),
-            "verified_observations": int(obs_verified["total"]) if obs_verified else 0,
-            "verification_activity_count": int(vh_count["total"]) if vh_count else 0,
-            "dataset_import_batches": int(batches_count["total"]) if batches_count else 0,
-            "places_missing_city_or_district": int(missing_geo["total"]) if missing_geo else 0,
+            "total_users": int(row["total_users"] or 0),
+            "total_places": int(row["total_places"] or 0),
+            "verified_places": int(row["verified_places"] or 0),
+            "total_reports": int(row["total_reports"] or 0),
+            "pending_reports": int(row["pending_reports"] or 0),
+            "under_review_reports": int(row["under_review_reports"] or 0),
+            "approved_reports": int(row["approved_reports"] or 0),
+            "rejected_reports": int(row["rejected_reports"] or 0),
+            "more_info_needed_reports": int(row["more_info_needed_reports"] or 0),
+            "withdrawn_reports": int(row["withdrawn_reports"] or 0),
+            "pending_submissions": (
+                int(row["pending_reports"] or 0)
+                + int(row["institution_pending"] or 0)
+            ),
+            "approved_submissions": (
+                int(row["approved_reports"] or 0)
+                + int(row["institution_approved"] or 0)
+            ),
+            "rejected_submissions": (
+                int(row["rejected_reports"] or 0)
+                + int(row["institution_rejected"] or 0)
+            ),
+            "community_pending": int(row["pending_reports"] or 0),
+            "institution_pending": int(row["institution_pending"] or 0),
+            "total_suggestions": int(row["total_suggestions"] or 0),
+            "pending_suggestions": int(row["pending_suggestions"] or 0),
+            "total_uploaded_photos": int(row["total_uploaded_photos"] or 0),
+            "pending_photos": int(row["pending_photos"] or 0),
+            "approved_photos": int(row["approved_photos"] or 0),
+            "rejected_photos": int(row["rejected_photos"] or 0),
+            "verified_observations": int(row["verified_observations"] or 0),
+            "verification_activity_count": int(
+                row["verification_activity_count"] or 0
+            ),
+            "dataset_import_batches": int(row["dataset_import_batches"] or 0),
+            "places_missing_city_or_district": int(
+                row["places_missing_city_or_district"] or 0
+            ),
         }
     })
+
 
 
 @admin_bp.get("/users")

@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from flask import Blueprint, current_app, jsonify, request
 import requests
+import time
+from threading import Lock
 
 from backend.middleware.auth_middleware import csrf_required, rate_limit
 from backend.models.place_model import (
@@ -22,6 +24,11 @@ from backend.utils.constants import INDIA_STATES_AND_UTS
 from backend.utils.geo import validate_india_coordinates
 
 places_bp = Blueprint("places", __name__, url_prefix="/api")
+_coverage_cache = {
+    "expires_at": 0,
+    "data": None
+}
+_coverage_cache_lock = Lock()
 
 
 @places_bp.get("/categories")
@@ -170,6 +177,37 @@ def api_refresh_place_discovery(place_id: int):
 @places_bp.get("/places/karnataka-coverage")
 def api_karnataka_coverage():
     return jsonify(get_karnataka_coverage_stats())
+   
+
+
+@places_bp.post("/places/<int:place_id>/refresh-discovery")
+@rate_limit("general")
+@csrf_required
+def api_refresh_place_discovery(place_id: int):
+    force = str(request.args.get("force", "1")).lower() in {"1", "true", "yes"}
+    res = enrich_place_website_evidence(place_id, force_refresh=force)
+    detail = get_place_detail(place_id)
+    if not detail:
+        return jsonify({"error": "Public place not found."}), 404
+    return jsonify({"enrichment": res, "place": detail})
+
+
+@places_bp.get("/places/karnataka-coverage")
+def api_karnataka_coverage():
+    current_time = time.time()
+
+    with _coverage_cache_lock:
+        if (
+            _coverage_cache["data"] is not None
+            and current_time < _coverage_cache["expires_at"]
+        ):
+            return jsonify(_coverage_cache["data"])
+
+        data = get_karnataka_coverage_stats()
+        _coverage_cache["data"] = data
+        _coverage_cache["expires_at"] = current_time + 300
+
+        return jsonify(data)
 
 
 @places_bp.get("/places/<int:place_id>")

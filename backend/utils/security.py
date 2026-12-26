@@ -4,10 +4,12 @@
 from __future__ import annotations
 
 import hmac
+import json
+import os
 import re
 import secrets
-import smtplib
-from email.message import EmailMessage
+import urllib.error
+import urllib.request
 from typing import Tuple
 
 from flask import current_app, session
@@ -83,20 +85,31 @@ def send_email_if_configured(
     subject: str,
     body: str,
 ) -> Tuple[bool, str]:
-    """Send email through configured SMTP settings without exposing server errors."""
+    """Send transactional email through the Brevo HTTPS API."""
 
     cfg = current_app.config
 
-    server = str(cfg.get("MAIL_SERVER") or "").strip()
-    username = str(cfg.get("MAIL_USERNAME") or "").strip()
-    password = str(cfg.get("MAIL_PASSWORD") or "").strip()
-    sender = str(cfg.get("MAIL_DEFAULT_SENDER") or "").strip()
-    port = int(cfg.get("MAIL_PORT") or 587)
-    use_tls = bool(cfg.get("MAIL_USE_TLS", True))
+    api_key = str(
+        cfg.get("BREVO_API_KEY") or os.environ.get("BREVO_API_KEY") or ""
+    ).strip()
 
-    if not all((server, username, password, sender)):
+    sender = str(
+        cfg.get("BREVO_SENDER_EMAIL")
+        or os.environ.get("BREVO_SENDER_EMAIL")
+        or cfg.get("MAIL_DEFAULT_SENDER")
+        or os.environ.get("MAIL_DEFAULT_SENDER")
+        or ""
+    ).strip()
+
+    sender_name = str(
+        cfg.get("BREVO_SENDER_NAME")
+        or os.environ.get("BREVO_SENDER_NAME")
+        or "Access-Checker"
+    ).strip()
+
+    if not api_key or not sender:
         current_app.logger.warning(
-            "Email not sent because SMTP configuration is incomplete."
+            "Email not sent because Brevo API configuration is incomplete."
         )
         return False, "Email service is temporarily unavailable. Please try again later."
 
@@ -106,33 +119,56 @@ def send_email_if_configured(
         )
         return False, "Email service is temporarily unavailable. Please try again later."
 
-    if sender.lower() != username.lower():
-        current_app.logger.warning(
-            "MAIL_DEFAULT_SENDER does not match MAIL_USERNAME."
-        )
-        return False, "Email service is temporarily unavailable. Please try again later."
+    payload = {
+        "sender": {
+            "name": sender_name,
+            "email": sender,
+        },
+        "to": [
+            {
+                "email": recipient.strip(),
+            }
+        ],
+        "subject": subject,
+        "textContent": body,
+    }
 
-    msg = EmailMessage()
-    msg["Subject"] = subject
-    msg["From"] = sender
-    msg["To"] = recipient
-    msg.set_content(body)
+    request = urllib.request.Request(
+        "https://api.brevo.com/v3/smtp/email",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "api-key": api_key,
+            "Content-Type": "application/json",
+            "Accept": "application/json",
+        },
+        method="POST",
+    )
 
     try:
-        with smtplib.SMTP(server, port, timeout=20) as smtp:
-            if use_tls:
-                smtp.starttls()
+        with urllib.request.urlopen(request, timeout=20) as response:
+            if 200 <= response.status < 300:
+                current_app.logger.info(
+                    "Transactional email accepted by Brevo."
+                )
+                return True, "Email sent successfully."
 
-            smtp.login(username, password)
-            smtp.send_message(msg)
+            current_app.logger.error(
+                "Brevo returned an unexpected HTTP status: %s",
+                response.status,
+            )
+            return False, "We couldn't send the email right now. Please try again later."
 
-        current_app.logger.info("Email successfully sent to configured recipient.")
-        return True, "Email sent successfully."
+    except urllib.error.HTTPError as exc:
+        current_app.logger.error(
+            "Brevo email API returned HTTP %s.",
+            exc.code,
+        )
+        return False, "We couldn't send the email right now. Please try again later."
 
-    except (smtplib.SMTPException, OSError, TimeoutError):
-        current_app.logger.exception("SMTP email delivery failed.")
+    except (urllib.error.URLError, TimeoutError, OSError):
+        current_app.logger.exception("Brevo email delivery connection failed.")
         return False, "We couldn't send the email right now. Please try again later."
 
     except Exception:
-        current_app.logger.exception("Unexpected email delivery error.")
+        current_app.logger.exception("Unexpected Brevo email delivery error.")
         return False, "We couldn't send the email right now. Please try again later."

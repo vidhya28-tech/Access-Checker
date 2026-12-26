@@ -259,7 +259,7 @@ def forgot_password():
         )
 
     try:
-        token = create_password_reset_token(user["id"])
+        token = create_password_reset_token(user["email"])
 
         if not token:
             return response(

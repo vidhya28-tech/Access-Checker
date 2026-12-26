@@ -8,6 +8,18 @@ document.addEventListener("DOMContentLoaded", async () => {
   const registerForm = document.getElementById("register-form");
   const forgotForm = document.getElementById("forgot-form");
   const resetForm = document.getElementById("reset-form");
+    const resetTokenInput = document.getElementById("reset-token");
+
+  if (resetTokenInput) {
+    const token = new URLSearchParams(window.location.search).get("token");
+
+    if (token) {
+      resetTokenInput.value = token;
+      resetTokenInput.readOnly = true;
+      resetTokenInput.closest(".form-group").style.display = "none";
+      resetForm.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+  }
 
   // SIGN IN
   if (loginForm) {

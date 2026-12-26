@@ -267,7 +267,7 @@ def forgot_password():
                 500,
             )
 
-            reset_url = (
+        reset_url = (
             "https://access-checker-production.up.railway.app"
             + "/pages/forgot-password.html?token="
             + token

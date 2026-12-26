@@ -1,83 +1,340 @@
 # Access-Checker
+### Evidence-Based Public Place Accessibility Information System
 
-India-Wide Public Place Accessibility Information Platform built with HTML5, CSS3, Vanilla JavaScript, Python Flask, MySQL 8, Leaflet + OpenStreetMap, Pandas, and Pytest.
+<p align="center">
+  <strong>Making public spaces easier to explore through transparent and evidence-based accessibility information.</strong>
+</p>
 
-## Core Principles
-- **Strict Verification Integrity:** Track 14 accessibility facilities per public place using `AVAILABLE`, `UNAVAILABLE`, and `NOT VERIFIED`. Missing data always remains `NOT VERIFIED` and is never assumed available or unavailable.
-- **Provenance Separation:** External open-data discovery, pending community reports, institution submissions, and admin-verified observations remain separated and auditable.
-- **India-Wide Geographic Coverage:** Supports all 28 Indian states and 8 Union Territories with coordinate validation against India boundary polygons.
-- **Lightweight & Local-First:** Designed to run smoothly on Windows 11 with an Intel i3 processor and 8GB RAM, with no mandatory paid APIs or paid AI services.
+<p align="center">
+  <img src="https://img.shields.io/badge/Platform-Web%20Application-blue" />
+  <img src="https://img.shields.io/badge/Backend-Python%20Flask-green" />
+  <img src="https://img.shields.io/badge/Database-MySQL-orange" />
+  <img src="https://img.shields.io/badge/Maps-Leaflet-brightgreen" />
+  <img src="https://img.shields.io/badge/Status-Active-success" />
+</p>
 
-## Quick Start (Windows PowerShell)
+---
 
-1. **Open the folder in VS Code**: `code C:\Users\vidhy\.gemini\antigravity\scratch\Access-Checker`
-2. **Create and activate a virtual environment (optional if using global Python)**:
-   ```powershell
-   python -m venv .venv
-   .\.venv\Scripts\Activate.ps1
-   pip install -r requirements.txt
-   ```
-3. **Configure environment variables**:
-   ```powershell
-   Copy-Item .env.example .env
-   ```
-   Edit `.env` with your MySQL 8 credentials and a strong `SECRET_KEY`.
-4. **Initialize MySQL 8 database & seed taxonomy**:
-   See [database/DATABASE_SETUP.md](database/DATABASE_SETUP.md) or run:
-   ```powershell
-   python .\scripts\init_db.py
-   python .\scripts\create_admin.py --email admin@example.org --name "Platform Admin"
-   ```
-5. **Apply idempotent migrations & import datasets:**
-   ```powershell
-   python .\scripts\init_db.py
-   python .\scripts\apply_accuracy_migration.py
-   python .\scripts\apply_discovery_migration.py
-   python .\scripts\apply_india_discovery_migration.py
-   python .\scripts\apply_universal_research_migration.py
-   python .\scripts\apply_karnataka_expansion_migration.py
-   python .\scripts\apply_yta_journey_migration.py
-   python .\scripts\create_admin.py --email admin@example.org --name "Platform Admin"
-   python .\scripts\import_data.py
-   python .\scripts\import_data.py --commit
-   python .\scripts\download_karnataka_data.py
-   python .\scripts\process_and_import_karnataka.py
-   python .\scripts\process_and_import_karnataka.py --commit
-   # Optional: once authorized via https://yestoaccess.in/ Dataset Download Form, import your CSV/JSON export:
-   python .\scripts\import_yta_export.py --file <path_to_authorized_yta_export.csv> --commit
-   python .\scripts\backfill_accessibility_research.py --dry-run
-   python .\scripts\backfill_accessibility_research.py --limit 2500
-   ```
-6. **Optional External Provider Keys in `.env`:**
-   - `GOOGLE_PLACES_API_KEY`: Optional server-side Google Places API (New) key (never placed in frontend files; app works fully via OpenStreetMap Nominatim & Overpass without it).
-   - `DISCOVERY_CACHE_TTL_HOURS`: Discovery cache expiry window (default `24`).
-   - `NOMINATIM_USER_AGENT`: Custom User-Agent header for OpenStreetMap Nominatim usage policy.
-7. **Start the application:**
-   ```powershell
-   python .\app.py
-   ```
-   Open `http://127.0.0.1:5000` (or the `PORT` configured in `.env`).
-8. **Run automated tests:**
-   ```powershell
-   python -m pytest -v
-   ```
+## Live Application
 
-## Discovery API & Accuracy Policy
-- `GET /api/places/karnataka-coverage` — Live MySQL statistics across Karnataka's 31 districts, 11 categories, 14 accessibility facilities, discovered/pending evidence queues, and registered Karnataka data sources.
-- `GET /api/places/discover?q=...&state=...&district=...&city=...&category=...&page=1&page_size=12&refresh=0|1` — Searches local MySQL, OpenStreetMap Nominatim, Overpass API, and optional Google Places API, deduplicates & caches results, and keeps all discovered places at `NOT VERIFIED`.
-- `POST /api/places/<id>/refresh-discovery` — Inspects the place's official public website/documents safely (SSRF-guarded) and queues unverified extracts into `discovered_accessibility_evidence` for moderator approval.
-- **Verification Policy:** OSM tags, search snippets, and older infrastructure documents never auto-verify facilities (`AVAILABLE` / `UNAVAILABLE` require traceable evidence, verification method, observation date within the 730-day policy or flagged outdated, and moderator approval).
+**Explore Access-Checker:**  
+https://access-checker-production.up.railway.app/
 
-## Known Limitations
-- External OpenStreetMap Overpass/Nominatim availability depends on public upstream rate limits; if Overpass times out on large state-wide queries, local database + Nominatim results still display cleanly.
-- Without `GOOGLE_PLACES_API_KEY` in `.env`, Google Places enrichment is skipped cleanly.
-- Without SMTP credentials in `.env`, registration/password-reset emails are not sent and endpoints explicitly report that email delivery is unconfigured.
+---
 
-## Documentation
-- [Project & Architecture Guide](docs/PROJECT_GUIDE.md)
-- [Database Setup](docs/DATABASE_SETUP.md)
-- [API Reference](docs/API_REFERENCE.md)
-- [Dataset Inventory](docs/DATASET_INVENTORY.md)
-- [Security Architecture](docs/SECURITY.md)
-- [User Guide](docs/USER_GUIDE.md)
-- [Test Report](docs/TEST_REPORT.md)
+## Overview
+
+Access-Checker is a web-based platform designed to provide reliable and transparent accessibility information about public places.
+
+Finding accessibility facilities before visiting a public place can be difficult. Information may be missing, outdated, or difficult to verify.
+
+Access-Checker addresses this challenge by providing a centralized platform where users can explore public places, discover available accessibility facilities, contribute observations, and report accessibility-related issues.
+
+The platform follows an evidence-based verification approach to distinguish confirmed information from unverified submissions.
+
+## Problem Statement
+
+People with disabilities and individuals with accessibility requirements often face difficulties identifying whether public places provide suitable accessibility facilities.
+
+Existing information may not clearly indicate:
+
+- Whether wheelchair access is available.
+- Whether ramps or elevators are provided.
+- Whether accessible toilets and parking facilities exist.
+- Whether tactile pathways and Braille facilities are available.
+- Whether the reported accessibility information has been verified.
+
+Access-Checker aims to make this information easier to discover and understand.
+
+## Objectives
+
+- Provide a centralized platform for public-place accessibility information.
+- Improve the discoverability of accessibility facilities.
+- Enable community-based accessibility observations.
+- Introduce evidence-based verification of accessibility information.
+- Maintain transparent records of observations and verification.
+- Identify outdated information that requires reassessment.
+- Encourage inclusive and informed public-space planning.
+
+## Key Features
+
+### 1. Explore Public Places
+Browse public places and access their available accessibility information.
+
+### 2. Interactive Map
+Discover places geographically using Leaflet and OpenStreetMap data.
+
+### 3. Accessibility Information
+View individual accessibility facilities and their verification statuses.
+
+### 4. Evidence-Based Verification
+Distinguish verified accessibility information from unverified submissions.
+
+### 5. Community Contributions
+Allow registered users to contribute observations about public-place accessibility.
+
+### 6. Accessibility Issue Reporting
+Submit reports about accessibility barriers and problems.
+
+### 7. Place Submission
+Enable users to suggest additional public places for inclusion.
+
+### 8. User Authentication
+Provide account-based access and role-based functionality.
+
+### 9. Administrative Dashboard
+Support moderation, report management, and platform administration.
+
+### 10. Evidence Management
+Maintain supporting evidence and observation records for accessibility information.
+
+---
+
+## Accessibility Facilities
+
+Access-Checker covers 14 important accessibility facility categories.
+
+| No. | Accessibility Facility |
+|---|---|
+| 1 | Wheelchair Entrance |
+| 2 | Ramps |
+| 3 | Elevators and Lifts |
+| 4 | Accessible Toilets |
+| 5 | Accessible Parking |
+| 6 | Accessible Pathways |
+| 7 | Tactile Pathways |
+| 8 | Braille Facilities |
+| 9 | Audio Assistance |
+| 10 | Visual Alerts |
+| 11 | Hearing Assistance |
+| 12 | Accessibility Signage |
+| 13 | Accessible Seating |
+| 14 | Staff Assistance |
+
+## Evidence-Based Verification Model
+
+One of the core features of Access-Checker is its three-state verification model.
+
+| Status | Description |
+|---|---|
+| AVAILABLE | Supporting evidence has been reviewed and approved. |
+| UNAVAILABLE | Evidence confirms that the facility is unavailable. |
+| NOT VERIFIED | Sufficient approved evidence is not available. |
+
+### Verification Principles
+
+- Community submissions are not automatically considered verified.
+- Evidence is required to establish verified availability or unavailability.
+- Moderators review submitted information before approval.
+- Missing or insufficient information remains NOT VERIFIED.
+- Verified observations maintain supporting evidence and provenance details.
+- Older evidence is flagged for reassessment after 730 days.
+
+The freshness threshold identifies information that may need reassessment; it does not automatically invalidate existing records.
+
+## System Architecture
+
+Access-Checker follows a web-based client-server architecture.
+
+```text
+              Users
+                |
+                v
+        Frontend Interface
+         HTML / CSS / JS
+                |
+                v
+         Flask Backend
+                |
+       +--------+--------+
+       |                 |
+       v                 v
+  MySQL Database    Map Integration
+                         |
+                         v
+                   Leaflet /
+                  OpenStreetMap
+```
+
+The frontend communicates with the Flask backend. The backend handles application logic, authentication, database operations, evidence management, and accessibility information processing.
+
+## Technology Stack
+
+| Component | Technology |
+|---|---|
+| Frontend | HTML5 |
+| Styling | CSS3 |
+| Client-side Logic | JavaScript |
+| Backend | Python |
+| Web Framework | Flask |
+| Database | MySQL 8 |
+| Database Connectivity | PyMySQL |
+| Mapping Library | Leaflet |
+| Map Data | OpenStreetMap |
+| Deployment | Railway |
+
+## Project Modules
+
+| Module | Purpose |
+|---|---|
+| Authentication | User registration and login |
+| Place Exploration | Browse public places |
+| Interactive Map | Geographical place discovery |
+| Accessibility Information | View facility details |
+| Place Submission | Submit new place information |
+| Accessibility Reporting | Report accessibility issues |
+| Community | Support user contributions |
+| Evidence Management | Maintain supporting evidence |
+| Moderation | Review and approve submissions |
+| Administration | Manage platform activities |
+
+## Installation and Setup
+
+Follow these steps to run the project locally.
+
+### Prerequisites
+
+- Python 3.10 or later
+- MySQL 8.0 or later
+- Git
+- Modern web browser
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/vidhya28-tech/Access-Checker.git
+```
+
+```bash
+cd Access-Checker
+```
+
+### 2. Create a Virtual Environment
+
+```powershell
+python -m venv venv
+```
+
+Activate the environment:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+### 3. Install Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Configure Environment Variables
+
+Create the required `.env` configuration according to the application's backend settings.
+
+Example MySQL configuration:
+
+```env
+DB_HOST=localhost
+DB_PORT=3306
+DB_NAME=access_checker
+DB_USER=your_mysql_username
+DB_PASSWORD=your_mysql_password
+```
+
+Use the exact environment variable names expected by the current application code.
+
+**Security:** Never upload real passwords, API keys, or secret credentials to the public repository.
+
+### 5. Configure MySQL
+
+Create the database if it does not already exist:
+
+```sql
+CREATE DATABASE access_checker;
+```
+
+Initialize the database schema using the project's existing setup procedures.
+
+Do not execute destructive database reset operations on an existing installation.
+
+### 6. Run the Application
+
+Start the application using its configured Flask entry point.
+
+For example:
+
+```bash
+python app.py
+```
+
+Open the local development URL displayed in the terminal.
+
+> The exact startup command depends on the project's current application configuration.
+
+## Project Structure
+
+The project is organized into frontend, backend, data, and supporting application resources.
+
+```text
+Access-Checker/
+│
+├── backend/
+│   ├── app.py
+│   └── db.py
+│
+├── frontend/
+│   ├── pages/
+│   ├── images/
+│   └── assets/
+│
+├── data/
+│   └── user_provided/
+│
+├── requirements.txt
+├── README.md
+└── .gitignore
+```
+
+*This is a simplified representation of the project structure.*
+
+## Data Integrity and Reliability
+
+Access-Checker emphasizes responsible accessibility information management.
+
+- Verified information is separated from user-submitted information.
+- Missing information is never treated as confirmed unavailability.
+- Supporting evidence is maintained for verified observations.
+- Observation dates and verification details support transparency.
+- Older evidence is flagged for reassessment.
+- Unverified external datasets are treated as information hints rather than verified accessibility claims.
+
+## Limitations
+
+- Information completeness depends on available observations and evidence.
+- Some places may have limited accessibility information.
+- Facility conditions may change over time.
+- Community-submitted information requires moderation.
+- The platform does not replace professional accessibility audits or on-site inspections.
+
+## Future Enhancements
+
+- Improved mobile responsiveness.
+- Expanded public-place coverage.
+- Enhanced accessibility-focused user interface.
+- Improved evidence collection and moderation.
+- Accessibility information freshness notifications.
+- Advanced place search and filtering.
+- Better analytics and reporting.
+- Additional tools for community participation.
+
+## License
+
+No open-source license has currently been specified for this repository. Reuse and redistribution are subject to the repository owner's permission unless a license is added.
+
+---
+
+<p align="center">
+  <strong>Access-Checker</strong>
+  <br />
+  Building a more inclusive world through transparent accessibility information.
+</p>
